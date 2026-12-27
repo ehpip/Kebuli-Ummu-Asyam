@@ -1,139 +1,110 @@
 "use client";
 
+import { useEffect, useRef } from 'react';
+import { X, Plus, Minus } from 'lucide-react';
+import { formatPrice, orderMessage, WHATSAPP_NUMBER, whatsappUrl } from '@/lib/contact';
 import { useCart } from './CartContext';
-import { ShoppingBag, X, Plus, Minus, ArrowRight } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
-import Image from 'next/image';
+
+const stepButton =
+  'flex size-10 items-center justify-center rounded-lg transition-colors duration-150 hover:bg-rice-raised';
 
 export function CartDrawer() {
   const { items, isCartOpen, setIsCartOpen, updateQuantity, removeItem, totalPrice } = useCart();
+  const dialog = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    if (isCartOpen) dialog.current?.showModal();
+    else dialog.current?.close();
+  }, [isCartOpen]);
 
   return (
-    <AnimatePresence>
-      {isCartOpen && (
-        <>
-          {/* Backdrop */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+    <dialog
+      ref={dialog}
+      aria-labelledby="cart-title"
+      onClose={() => setIsCartOpen(false)}
+      onClick={(e) => e.target === e.currentTarget && setIsCartOpen(false)}
+      className="cart fixed inset-y-0 left-auto right-0 m-0 h-dvh max-h-none w-full max-w-none bg-rice text-ink sm:w-[420px]"
+    >
+      <div className="flex h-full flex-col">
+        <div className="rim-b flex h-16 shrink-0 items-center justify-between bg-saffron pl-6 pr-3">
+          <h2 id="cart-title" className="font-display text-xl font-semibold">Your order</h2>
+          <button
+            type="button"
             onClick={() => setIsCartOpen(false)}
-            className="fixed inset-0 bg-black/50 z-50 backdrop-blur-sm"
-          />
-
-          {/* Drawer */}
-          <motion.div
-            initial={{ x: '100%' }}
-            animate={{ x: 0 }}
-            exit={{ x: '100%' }}
-            transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-            className="fixed top-0 right-0 h-full w-full sm:w-[400px] bg-cream shadow-2xl z-50 flex flex-col"
+            aria-label="Close order"
+            className="flex size-11 items-center justify-center rounded-lg transition-colors duration-150 hover:bg-saffron-light"
           >
-            <div className="p-4 border-b border-gold/20 flex justify-between items-center bg-brown text-cream">
-              <div className="flex items-center gap-2">
-                <ShoppingBag className="w-5 h-5 text-gold" />
-                <h2 className="font-serif text-xl font-bold">Your Order</h2>
-              </div>
-              <button
-                onClick={() => setIsCartOpen(false)}
-                className="p-2 hover:bg-white/10 rounded-full transition-colors"
-                aria-label="Close cart"
-              >
-                <X className="w-5 h-5 text-gold" />
-              </button>
-            </div>
+            <X size={18} strokeWidth={1.5} />
+          </button>
+        </div>
 
-            <div className="flex-1 overflow-y-auto p-4">
-              {items.length === 0 ? (
-                <div className="h-full flex flex-col items-center justify-center text-brown/60 space-y-4">
-                  <ShoppingBag className="w-16 h-16 opacity-20" />
-                  <p className="text-lg">Your cart is empty</p>
-                  <button 
-                    onClick={() => setIsCartOpen(false)}
-                    className="text-gold font-semibold hover:underline"
-                  >
-                    Browse Menu
-                  </button>
-                </div>
-              ) : (
-                <div className="space-y-6">
-                  {items.map((item) => (
-                    <div key={item.id} className="flex gap-4 bg-white p-3 rounded-2xl shadow-sm border border-gold/10">
-                      <div className="relative w-20 h-20 rounded-xl overflow-hidden shrink-0">
-                        <Image
-                          src={item.image}
-                          alt={item.name}
-                          fill
-                          className="object-cover"
-                          referrerPolicy="no-referrer"
-                        />
-                      </div>
-                      <div className="flex-1 flex flex-col justify-between">
-                        <div>
-                          <h3 className="font-bold text-brown leading-tight">{item.name}</h3>
-                          <p className="text-gold font-semibold mt-1">${item.price.toFixed(2)}</p>
-                        </div>
-                        <div className="flex items-center justify-between mt-2">
-                          <div className="flex items-center gap-3 bg-cream rounded-full px-2 py-1 border border-gold/20">
-                            <button
-                              onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                              className="w-6 h-6 flex items-center justify-center text-brown hover:text-gold transition-colors"
-                              aria-label="Decrease quantity"
-                            >
-                              <Minus className="w-3 h-3" />
-                            </button>
-                            <span className="text-sm font-semibold w-4 text-center">{item.quantity}</span>
-                            <button
-                              onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                              className="w-6 h-6 flex items-center justify-center text-brown hover:text-gold transition-colors"
-                              aria-label="Increase quantity"
-                            >
-                              <Plus className="w-3 h-3" />
-                            </button>
-                          </div>
-                          <button
-                            onClick={() => removeItem(item.id)}
-                            className="text-xs text-red-500 hover:underline"
-                          >
-                            Remove
-                          </button>
-                        </div>
-                      </div>
+        {items.length === 0 ? (
+          <div className="flex grow flex-col items-start justify-center gap-4 px-6">
+            <p className="font-display text-2xl font-medium">Nothing here yet</p>
+            <a
+              href="#menu"
+              onClick={() => setIsCartOpen(false)}
+              className="inline-flex h-12 items-center rounded-lg bg-ink px-5 font-medium text-rice transition-colors duration-150 hover:bg-ink-raised"
+            >
+              Browse the menu
+            </a>
+          </div>
+        ) : (
+          <>
+            <ul className="grow divide-y divide-ink/10 overflow-y-auto px-6">
+              {items.map((item) => (
+                <li key={item.id} className="py-5">
+                  <div className="flex items-baseline justify-between gap-4">
+                    <h3 className="text-lg font-medium">{item.name}</h3>
+                    <span className="tabular-nums">{formatPrice(item.price * item.quantity)}</span>
+                  </div>
+                  <div className="mt-2 flex items-center justify-between">
+                    <div className="-ml-3 flex items-center">
+                      <button type="button" onClick={() => updateQuantity(item.id, item.quantity - 1)} aria-label={`One less ${item.name}`} className={stepButton}>
+                        <Minus size={16} strokeWidth={1.5} />
+                      </button>
+                      <span className="w-8 text-center font-medium tabular-nums">{item.quantity}</span>
+                      <button type="button" onClick={() => updateQuantity(item.id, item.quantity + 1)} aria-label={`One more ${item.name}`} className={stepButton}>
+                        <Plus size={16} strokeWidth={1.5} />
+                      </button>
                     </div>
-                  ))}
-                </div>
+                    <button
+                      type="button"
+                      onClick={() => removeItem(item.id)}
+                      aria-label={`Remove ${item.name}`}
+                      className="h-10 text-sm text-ink-soft underline-offset-4 hover:underline"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+
+            <div className="shrink-0 border-t border-ink/15 p-6">
+              <div className="flex items-baseline justify-between font-display text-2xl font-semibold">
+                <span>Total</span>
+                <span className="tabular-nums">{formatPrice(totalPrice)}</span>
+              </div>
+              <p className="mt-1 text-ink-soft">Delivery is not included. We confirm the fee on WhatsApp.</p>
+              {WHATSAPP_NUMBER ? (
+                <a
+                  href={whatsappUrl(orderMessage(items))}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-6 flex h-12 items-center justify-center rounded-lg bg-ink font-medium text-rice transition-[background-color,transform] duration-150 hover:bg-ink-raised active:scale-[0.98]"
+                >
+                  Send order on WhatsApp
+                </a>
+              ) : (
+                <p className="mt-6 flex h-12 items-center justify-center rounded-lg bg-rice-raised text-ink-soft">
+                  [WhatsApp number]
+                </p>
               )}
             </div>
-
-            {items.length > 0 && (
-              <div className="p-6 bg-white border-t border-gold/20 shadow-[0_-10px_40px_rgba(0,0,0,0.05)]">
-                <div className="space-y-3 mb-6">
-                  <div className="flex justify-between text-brown/70">
-                    <span>Subtotal</span>
-                    <span>${totalPrice.toFixed(2)}</span>
-                  </div>
-                  <div className="flex justify-between text-brown/70">
-                    <span>Delivery Fee</span>
-                    <span>Calculated at checkout</span>
-                  </div>
-                  <div className="flex justify-between text-xl font-bold text-brown pt-3 border-t border-gold/20">
-                    <span>Total</span>
-                    <span className="text-gold">${totalPrice.toFixed(2)}</span>
-                  </div>
-                </div>
-                <button className="w-full bg-gold hover:bg-gold-dark text-brown font-bold py-4 rounded-full flex items-center justify-center gap-2 transition-all transform hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-gold/30">
-                  <span>Checkout via WhatsApp</span>
-                  <ArrowRight className="w-5 h-5" />
-                </button>
-                <div className="mt-4 flex justify-center gap-4 text-xs text-brown/50">
-                  <span className="flex items-center gap-1">🔒 Secure Checkout</span>
-                  <span className="flex items-center gap-1">🛵 Fast Delivery</span>
-                </div>
-              </div>
-            )}
-          </motion.div>
-        </>
-      )}
-    </AnimatePresence>
+          </>
+        )}
+      </div>
+    </dialog>
   );
 }

@@ -1,34 +1,30 @@
 "use client";
 
-import { motion } from 'motion/react';
 import Image from 'next/image';
+import { formatPrice } from '@/lib/contact';
 import { useCart } from './CartContext';
-import { Plus, Flame } from 'lucide-react';
 
 const bestSellers = [
   {
     id: 'bs-1',
     name: 'Signature Chicken Briyani',
-    description: 'Aromatic basmati rice cooked with tender chicken, infused with our secret blend of 15 spices.',
+    description: 'Aromatic basmati rice with tender chicken and our blend of 15 spices. The most ordered dish, and a spicy one.',
     price: 12.99,
-    image: 'https://picsum.photos/seed/chicken-briyani/600/400',
-    tags: ['Most Popular 🔥', 'Spicy'],
+    image: '/briyani.webp',
   },
   {
     id: 'bs-2',
     name: 'Premium Lamb Mandhi',
-    description: 'Slow-roasted lamb shoulder served over smoky, perfectly spiced rice. A true Yemeni classic.',
+    description: 'Slow-roasted lamb shoulder over smoky spiced rice, a Yemeni classic. This is the one our chef picks.',
     price: 18.99,
-    image: 'https://picsum.photos/seed/lamb-mandhi/600/400',
-    tags: ['Chef\'s Choice 👨‍🍳'],
+    image: '/mandhi.webp',
   },
   {
     id: 'bs-3',
     name: 'Kabuli Rice Special',
-    description: 'Fragrant rice topped with caramelized carrots, raisins, and succulent chunks of beef.',
+    description: 'Fragrant rice with chunks of beef, caramelized carrots and raisins. Sweet and savory together.',
     price: 15.99,
-    image: 'https://picsum.photos/seed/kabuli-rice/600/400',
-    tags: ['Sweet & Savory'],
+    image: '/kabuli.webp',
   },
 ];
 
@@ -36,63 +32,32 @@ export function BestSellersSection() {
   const { addItem } = useCart();
 
   return (
-    <section id="best-sellers" className="py-24 bg-cream bg-pattern">
-      <div className="container mx-auto px-4 md:px-6">
-        <div className="text-center max-w-2xl mx-auto mb-16">
-          <h2 className="text-gold font-bold tracking-wider uppercase text-sm mb-3">Our Pride</h2>
-          <h3 className="text-4xl md:text-5xl font-serif font-bold text-brown mb-6">Best Sellers</h3>
-          <p className="text-brown/70 text-lg">
-            Discover the dishes that keep our customers coming back. Generous portions, authentic flavors, cooked fresh daily.
-          </p>
-        </div>
+    <section id="best-sellers" className="rim-t py-20 lg:py-32">
+      <div className="mx-auto max-w-7xl px-6">
+        <h2 className="max-w-2xl text-balance font-display text-4xl font-semibold leading-[1.08] tracking-[-0.01em] lg:text-[56px] lg:tracking-[-0.02em]">
+          The three dishes people come back for
+        </h2>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {bestSellers.map((item, index) => (
-            <motion.div
-              key={item.id}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: index * 0.1 }}
-              className="bg-white rounded-3xl overflow-hidden shadow-lg border border-gold/10 group hover:shadow-xl transition-all"
-            >
-              <div className="relative h-64 overflow-hidden">
-                <Image
-                  src={item.image}
-                  alt={item.name}
-                  fill
-                  className="object-cover group-hover:scale-105 transition-transform duration-500"
-                  referrerPolicy="no-referrer"
-                />
-                <div className="absolute top-4 left-4 flex flex-col gap-2">
-                  {item.tags.map(tag => (
-                    <span key={tag} className="bg-white/90 backdrop-blur-sm text-brown text-xs font-bold px-3 py-1.5 rounded-full shadow-sm">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-              
-              <div className="p-6">
-                <div className="flex justify-between items-start mb-4">
-                  <h4 className="text-xl font-serif font-bold text-brown pr-4">{item.name}</h4>
-                  <span className="text-xl font-bold text-gold">${item.price}</span>
-                </div>
-                <p className="text-brown/70 text-sm mb-6 line-clamp-2">
-                  {item.description}
-                </p>
-                
+        <ul className="mt-12 grid gap-12 md:grid-cols-3 md:gap-8 lg:mt-16 lg:gap-12">
+          {bestSellers.map(({ image, description, ...item }) => (
+            <li key={item.id} className="flex flex-col">
+              <Image src={image} alt="" width={720} height={720} sizes="(min-width: 768px) 33vw, 90vw" className="-mx-3 w-[calc(100%+24px)] max-w-none" />
+              <h3 className="mt-6 font-display text-2xl font-semibold leading-tight">{item.name}</h3>
+              <p className="mt-2 grow leading-6 text-ink-soft">{description}</p>
+              <div className="mt-6 flex items-center justify-between">
+                <span className="text-xl font-medium tabular-nums">{formatPrice(item.price)}</span>
                 <button
+                  type="button"
                   onClick={() => addItem({ ...item, quantity: 1 })}
-                  className="w-full py-3 px-4 bg-brown hover:bg-brown-light text-cream rounded-xl font-bold flex items-center justify-center gap-2 transition-colors group/btn"
+                  aria-label={`Add ${item.name} to order`}
+                  className="h-11 rounded-lg bg-ink px-5 font-medium text-rice transition-[background-color,transform] duration-150 hover:bg-ink-raised active:scale-[0.98]"
                 >
-                  <Plus className="w-5 h-5 group-hover/btn:rotate-90 transition-transform" />
-                  Add to Order
+                  Add to order
                 </button>
               </div>
-            </motion.div>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );
