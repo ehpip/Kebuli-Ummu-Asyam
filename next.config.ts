@@ -8,7 +8,13 @@ const nextConfig: NextConfig = {
   typescript: {
     ignoreBuildErrors: false,
   },
-  output: 'standalone',
+  output: 'export',
+  images: {
+    loader: 'custom',
+    loaderFile: './lib/image-loader.ts',
+    imageSizes: [],
+    deviceSizes: [640, 1080, 1920], // keep in sync with scripts/images.mjs
+  },
   webpack: (config, {dev}) => {
     // HMR is disabled in AI Studio via DISABLE_HMR env var.
     // Do not modifyâfile watching is disabled to prevent flickering during agent edits.
